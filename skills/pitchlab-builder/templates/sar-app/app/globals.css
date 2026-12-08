@@ -1,0 +1,33 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Dark base theme. Set --brand / --brand-2 to the customer's brand hex codes. */
+@layer base {
+  :root {
+    --brand: #29b5e8;
+    --brand-2: #1a9fd0;
+    --background: 216 60% 6%;
+    --foreground: 205 40% 74%;
+    --card: 214 50% 10%;
+    --card-foreground: 205 40% 84%;
+    --popover: 214 50% 10%;
+    --popover-foreground: 205 40% 84%;
+    --primary: 196 80% 54%;
+    --primary-foreground: 216 60% 6%;
+    --secondary: 214 35% 16%;
+    --secondary-foreground: 205 40% 84%;
+    --muted: 214 35% 16%;
+    --muted-foreground: 205 20% 55%;
+    --accent: 214 35% 18%;
+    --accent-foreground: 205 40% 90%;
+    --destructive: 0 70% 50%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 214 30% 20%;
+    --input: 214 30% 20%;
+    --ring: 196 80% 54%;
+    --radius: 0.6rem;
+  }
+  * { @apply border-border; }
+  body { @apply bg-background text-foreground antialiased; }
+}

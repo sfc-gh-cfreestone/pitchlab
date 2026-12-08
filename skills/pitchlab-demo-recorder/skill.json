@@ -1,0 +1,16 @@
+{
+  "name": "pitchlab-demo-recorder",
+  "description": "Record a narrated screencam demo MP4 of a PitchLab-built app from one of its demo scripts. Playwright drives the deployed app with a visible fake mouse cursor while edge-tts narrates the script's SAY text, synchronised sentence by sentence to the clicks it describes, then ffmpeg muxes a 1080p MP4 with a title card.",
+  "triggers": [
+    "pitchlab-demo-recorder",
+    "pitchlab demo recorder",
+    "pitchlab recorder",
+    "record demo video",
+    "record screencam demo",
+    "screencast demo",
+    "record the demo script",
+    "narrated demo mp4",
+    "record demo mp4",
+    "pitchlab-recorder"
+  ]
+}

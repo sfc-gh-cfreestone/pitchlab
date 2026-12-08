@@ -1,0 +1,7 @@
+{
+  "name": "pitchlab",
+  "version": "1.0.1",
+  "description": "PitchLab: build a customer-branded demo app on Snowflake from a PitchLab PRD, record it as a narrated MP4, and turn slide decks into narrated videos.",
+  "author": { "name": "Chris Freestone, Snowflake" },
+  "skills": ["./skills"]
+}

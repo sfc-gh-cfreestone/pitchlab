@@ -1,0 +1,1383 @@
+[
+ {
+  "step": 1,
+  "title": "The brief you gave us",
+  "beats": [
+   {
+    "say": "Sam, you told us you needed something visible: faster quotes with less reliance on people.",
+    "actions": [
+     {
+      "do": "navigate",
+      "path": "/"
+     },
+     {
+      "do": "waitText",
+      "text": "NPI Quoting Workspace"
+     }
+    ]
+   },
+   {
+    "say": "Your CEO set the other bar: a beautiful system Acme Medical can show its OEM customers, with a customer-visible AI story before end of 2026.",
+    "actions": [
+     {
+      "do": "hover",
+      "text": "Acme Medical Operational Intelligence",
+      "exact": true
+     }
+    ]
+   },
+   {
+    "say": "Everything you'll see runs as a Snowflake Application Service inside one Snowflake account: the Next.js UI, the SQL, and Cortex AI calls through AI_COMPLETE all sit behind one governed identity.",
+    "actions": [
+     {
+      "do": "hover",
+      "text": "NPI Quoting Workspace"
+     },
+     {
+      "do": "pause",
+      "ms": 1200
+     },
+     {
+      "do": "hover",
+      "text": "First-Pass Yield Intelligence"
+     },
+     {
+      "do": "pause",
+      "ms": 1200
+     },
+     {
+      "do": "hover",
+      "text": "Asset Health & Maintenance"
+     },
+     {
+      "do": "pause",
+      "ms": 1200
+     },
+     {
+      "do": "hover",
+      "text": "OEM Supplier Scorecard"
+     }
+    ]
+   },
+   {
+    "say": "No data leaves the perimeter. The data is synthetic; the architecture is the one we'd build for you.",
+    "actions": [
+     {
+      "do": "hover",
+      "text": "NPI Quoting Workspace"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "step": 2,
+  "title": "The RFQ backlog is a German-expertise queue",
+  "beats": [
+   {
+    "say": "You told us only two engineers at Riverside can estimate German cycle times, and they also run live production.",
+    "actions": [
+     {
+      "do": "clickLink",
+      "text": "NPI Quoting"
+     },
+     {
+      "do": "waitText",
+      "text": "RFQ queue"
+     },
+     {
+      "do": "hover",
+      "text": "Pipeline Value in Queue"
+     }
+    ]
+   },
+   {
+    "say": "At 200–300 quotes a month, peaking at 500–600, that's a revenue ceiling. The current non-German quoting capability covers milling and turning; nothing covers German-turn.",
+    "actions": [
+     {
+      "do": "scrollTo",
+      "text": "RFQ queue"
+     },
+     {
+      "do": "hover",
+      "text": "Past customer response date"
+     }
+    ]
+   },
+   {
+    "say": "This guidewire RFQ has been open 16 days waiting on one of those two people.",
+    "actions": [
+     {
+      "do": "click",
+      "text": "RFQ-2026-0812"
+     },
+     {
+      "do": "waitText",
+      "text": "Run AI Quote Analysis"
+     },
+     {
+      "do": "hover",
+      "text": "Waiting on: Cycle-time estimate from German specialist"
+     }
+    ]
+   },
+   {
+    "say": "The inbox itself is a plain SQL read; the interesting part is what we put behind it.",
+    "actions": [
+     {
+      "do": "pause",
+      "ms": 1200
+     },
+     {
+      "do": "click",
+      "css": "div.fixed.inset-y-0 button",
+      "text": "",
+      "first": true
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "step": 3,
+  "title": "Drawing extraction and the bad-scan case",
+  "beats": [
+   {
+    "say": "In production, the PDF and STEP file go through AI_PARSE_DOCUMENT in layout mode, then AI_EXTRACT pulls geometry, tolerances and GD&T callouts into typed columns.",
+    "actions": [
+     {
+      "do": "click",
+      "text": "RFQ-2026-0847"
+     },
+     {
+      "do": "waitText",
+      "text": "Document quality 96"
+     },
+     {
+      "do": "hover",
+      "text": "Document quality 96"
+     },
+     {
+      "do": "pause",
+      "ms": 1500
+     },
+     {
+      "do": "hover",
+      "text": "Critical GD&T callouts"
+     }
+    ]
+   },
+   {
+    "say": "Sam, you were clear some drawings are scans without OCR, handwritten or redacted. So extraction emits a document-quality score, and below threshold the system says manual review, not a confident wrong number.",
+    "actions": [
+     {
+      "do": "click",
+      "css": "div.fixed.inset-y-0 button",
+      "text": "",
+      "first": true
+     },
+     {
+      "do": "click",
+      "text": "RFQ-2026-0819"
+     },
+     {
+      "do": "waitText",
+      "text": "Document quality"
+     },
+     {
+      "do": "hover",
+      "text": "Document quality"
+     }
+    ]
+   },
+   {
+    "say": "And look at the history: 312 German-turn titanium jobs at plus 8.3% under-quote. That bias is what the model must correct.",
+    "actions": [
+     {
+      "do": "click",
+      "css": "div.fixed.inset-y-0 button",
+      "text": "",
+      "first": true
+     },
+     {
+      "do": "scrollTo",
+      "text": "Historical Job Intelligence"
+     },
+     {
+      "do": "select",
+      "current": "All",
+      "option": "German-turn"
+     },
+     {
+      "do": "select",
+      "current": "All",
+      "option": "Titanium"
+     },
+     {
+      "do": "select",
+      "current": "All",
+      "option": "Riverside"
+     },
+     {
+      "do": "pause",
+      "ms": 1200
+     },
+     {
+      "do": "hover",
+      "text": "Mean Quoted-vs-Actual Variance"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "step": 4,
+  "title": "AI quote analysis against your own job history",
+  "beats": [
+   {
+    "say": "Let's run the analysis on the neurovascular clip.",
+    "actions": [
+     {
+      "do": "scrollTop"
+     },
+     {
+      "do": "tab",
+      "text": "AI Quote Analysis & Builder"
+     },
+     {
+      "do": "pause",
+      "ms": 600
+     },
+     {
+      "do": "click",
+      "role": "button",
+      "text": "Run AI Quote Analysis",
+      "last": true
+     },
+     {
+      "do": "waitText",
+      "text": "Analysis completed",
+      "timeout": 90000
+     }
+    ]
+   },
+   {
+    "say": "That completed in seconds.",
+    "actions": [
+     {
+      "do": "hover",
+      "text": "Analysis completed"
+     }
+    ]
+   },
+   {
+    "say": "In production each historical job is embedded with AI_EMBED and stored in a VECTOR column; VECTOR_COSINE_SIMILARITY returns the twelve nearest neighbours by geometry, material, route and tolerance band. No external vector database.",
+    "actions": [
+     {
+      "do": "hover",
+      "text": "Analogous Jobs Found"
+     },
+     {
+      "do": "pause",
+      "ms": 2500
+     },
+     {
+      "do": "hover",
+      "text": "AI Confidence Score"
+     }
+    ]
+   },
+   {
+    "say": "Top match JOB-2026-0334, 94% similar.",
+    "actions": [
+     {
+      "do": "scrollTo",
+      "text": "JOB-2026-0334"
+     },
+     {
+      "do": "hover",
+      "text": "JOB-2026-0334"
+     }
+    ]
+   },
+   {
+    "say": "You said ±20% is commercially acceptable and ±100% isn't, so that gate is the centrepiece: 4.8 minutes predicted against 4.3–5.1 actuals.",
+    "actions": [
+     {
+      "do": "scrollTo",
+      "text": "Within ±20% commercial tolerance"
+     },
+     {
+      "do": "hover",
+      "text": "Within ±20% commercial tolerance"
+     }
+    ]
+   },
+   {
+    "say": "The narrative below is a live AI_COMPLETE call grounded only on those rows.",
+    "actions": [
+     {
+      "do": "scrollTo",
+      "text": "Cost build-up"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "step": 5,
+  "title": "The scrap risk the history caught",
+  "beats": [
+   {
+    "say": "Nine of the twelve neighbours overran the scrap estimate.",
+    "actions": [
+     {
+      "do": "scrollTo",
+      "text": "Scrap Rate Risk"
+     },
+     {
+      "do": "hover",
+      "text": "Scrap Rate Risk"
+     }
+    ]
+   },
+   {
+    "say": "Accept the adjustment,",
+    "actions": [
+     {
+      "do": "click",
+      "role": "button",
+      "text": "Accept Adjustment",
+      "exact": true
+     },
+     {
+      "do": "waitText",
+      "text": "Margin protected"
+     }
+    ]
+   },
+   {
+    "say": "and the stored procedure rewrites the cost model: scrap provision £0.42 to £0.86, price £9.74 to £10.41, lifetime value £2.498M, and £128,160 of margin protected over five years.",
+    "actions": [
+     {
+      "do": "hover",
+      "text": "Margin protected"
+     },
+     {
+      "do": "pause",
+      "ms": 2500
+     },
+     {
+      "do": "scrollTop"
+     },
+     {
+      "do": "hover",
+      "text": "Recommended Quote Price"
+     },
+     {
+      "do": "pause",
+      "ms": 1500
+     },
+     {
+      "do": "hover",
+      "text": "Lifetime Programme Value"
+     }
+    ]
+   },
+   {
+    "say": "For your CFO this is cost avoidance, not a technology line: margin that would have eroded on a won bid.",
+    "actions": [
+     {
+      "do": "hover",
+      "text": "Estimated Margin"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "step": 6,
+  "title": "Engineer approves, and the model learns",
+  "beats": [
+   {
+    "say": "The engineer stays accountable: validates, overrides, approves.",
+    "actions": [
+     {
+      "do": "scrollTo",
+      "text": "Quote Builder"
+     },
+     {
+      "do": "hover",
+      "role": "slider",
+      "text": ""
+     },
+     {
+      "do": "pause",
+      "ms": 800
+     },
+     {
+      "do": "click",
+      "role": "button",
+      "text": "Approve & Submit Quote"
+     },
+     {
+      "do": "waitText",
+      "text": "Quote submitted",
+      "timeout": 60000
+     }
+    ]
+   },
+   {
+    "say": "Every approval is a labelled training row, so this is a knowledge capture flywheel for your two specialists, not a replacement for them.",
+    "actions": [
+     {
+      "do": "hover",
+      "text": "Engineer approval recorded"
+     },
+     {
+      "do": "pause",
+      "ms": 3500
+     },
+     {
+      "do": "key",
+      "key": "Escape"
+     }
+    ]
+   },
+   {
+    "say": "Now Commercial Viewer:",
+    "actions": [
+     {
+      "do": "scrollTop"
+     },
+     {
+      "do": "select",
+      "current": "NPI Engineer",
+      "option": "Commercial Viewer"
+     },
+     {
+      "do": "pause",
+      "ms": 2000
+     }
+    ]
+   },
+   {
+    "say": "same query, but Horizon dynamic masking policies return dots for cost lines and a margin band instead of the exact figure.",
+    "actions": [
+     {
+      "do": "scrollTo",
+      "text": "Margin band"
+     },
+     {
+      "do": "hover",
+      "text": "Margin band"
+     }
+    ]
+   },
+   {
+    "say": "The app has no masking logic. The policy lives on the column.",
+    "actions": [
+     {
+      "do": "pause",
+      "ms": 1500
+     },
+     {
+      "do": "scrollTop"
+     },
+     {
+      "do": "select",
+      "current": "Commercial Viewer",
+      "option": "NPI Engineer"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "step": 7,
+  "title": "The NPI business case",
+  "beats": [
+   {
+    "say": "This is the illustrative outcome view:",
+    "actions": [
+     {
+      "do": "tab",
+      "text": "NPI Performance Dashboard"
+     },
+     {
+      "do": "waitText",
+      "text": "Win Rate"
+     }
+    ]
+   },
+   {
+    "say": "cycle time 6.2 days to 1.4, margin variance ±9.0% to ±2.1%, German-turn now the leading win rate at 33.1%.",
+    "actions": [
+     {
+      "do": "hover",
+      "text": "Avg Quote Cycle Time"
+     },
+     {
+      "do": "pause",
+      "ms": 1800
+     },
+     {
+      "do": "hover",
+      "text": "Margin Variance"
+     },
+     {
+      "do": "pause",
+      "ms": 1500
+     },
+     {
+      "do": "scrollTo",
+      "text": "Win rate by technology"
+     },
+     {
+      "do": "hover",
+      "text": "Win rate by technology"
+     }
+    ]
+   },
+   {
+    "say": "In your PoV these KPIs come straight from your quote-outcome history, and the CFO metrics are the ones you asked for: quotes per engineer-hour, RFQ conversion, and cost avoidance on margin.",
+    "actions": [
+     {
+      "do": "scrollTop"
+     },
+     {
+      "do": "hover",
+      "text": "Win Rate (90-day rolling)"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "step": 8,
+  "title": "A cross-site defect pattern no single site could see",
+  "beats": [
+   {
+    "say": "In production, CMM output streams in through Snowpipe Streaming, paper inspection sheets via the OCR batch, and a Dynamic Table with a 15-minute target lag builds site yield.",
+    "actions": [
+     {
+      "do": "clickLink",
+      "text": "First-Pass Yield"
+     },
+     {
+      "do": "waitText",
+      "text": "Site Comparison"
+     },
+     {
+      "do": "hover",
+      "text": "Inspection Records Ingested This Month"
+     }
+    ]
+   },
+   {
+    "say": "ANOMALY_DETECTION on that series raised the Riverside alert.",
+    "actions": [
+     {
+      "do": "hover",
+      "text": "Dimensional compliance on Class III"
+     }
+    ]
+   },
+   {
+    "say": "The real find is cross-site: since Northpoint, German records sit in the same schema,",
+    "actions": [
+     {
+      "do": "click",
+      "css": "button",
+      "text": "8,558 inspections"
+     },
+     {
+      "do": "waitText",
+      "text": "No cross-site comparison available"
+     },
+     {
+      "do": "hover",
+      "text": "No cross-site comparison available"
+     }
+    ]
+   },
+   {
+    "say": "so one shared carbide insert batch explains 25 failures at R² 0.91.",
+    "actions": [
+     {
+      "do": "click",
+      "css": "span[role=button]",
+      "text": "View in Defect Patterns"
+     },
+     {
+      "do": "waitText",
+      "text": "DFP-2026-0041"
+     },
+     {
+      "do": "hover",
+      "text": "Carbide Insert Batch CI-BATCH-2026-1147"
+     }
+    ]
+   },
+   {
+    "say": "That's £38,400 already and £61,000 more coming.",
+    "actions": [
+     {
+      "do": "hover",
+      "text": "Scrap & rework to date"
+     },
+     {
+      "do": "pause",
+      "ms": 1200
+     },
+     {
+      "do": "hover",
+      "text": "Projected next 28 days"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "step": 9,
+  "title": "CAPA pre-populated, audit trail written",
+  "beats": [
+   {
+    "say": "Raise CAPA, and the form is populated from the pattern: linked NCRs, root-cause category, the exact clause.",
+    "actions": [
+     {
+      "do": "click",
+      "role": "button",
+      "text": "Raise CAPA"
+     },
+     {
+      "do": "waitText",
+      "text": "Submit CAPA"
+     },
+     {
+      "do": "hover",
+      "text": "NCR-2026-0881"
+     },
+     {
+      "do": "pause",
+      "ms": 1200
+     },
+     {
+      "do": "hover",
+      "text": "ISO 13485:2016 Clause 8.5.2"
+     },
+     {
+      "do": "select",
+      "current": "Ciarán Walsh",
+      "option": "Sarah Keogh"
+     }
+    ]
+   },
+   {
+    "say": "Submit, and a procedure inserts the CAPA, quarantines the batch, and writes the audit entry with user and source evidence, in seconds.",
+    "actions": [
+     {
+      "do": "click",
+      "role": "button",
+      "text": "Submit CAPA",
+      "exact": true
+     },
+     {
+      "do": "waitText",
+      "text": "Audit trail entry written",
+      "timeout": 60000
+     },
+     {
+      "do": "scrollTop"
+     },
+     {
+      "do": "hover",
+      "text": "Audit trail entry written"
+     }
+    ]
+   },
+   {
+    "say": "That is the traceability ISO 13485 and FDA 21 CFR Part 820 ask for, and Horizon lineage shows every inspection row that fed this CAPA.",
+    "actions": [
+     {
+      "do": "pause",
+      "ms": 1500
+     }
+    ]
+   },
+   {
+    "say": "Your 23-day closure average is the cost avoidance lever: £2.1M avoidable.",
+    "actions": [
+     {
+      "do": "scrollTo",
+      "text": "Quality Cost Projection"
+     },
+     {
+      "do": "hover",
+      "text": "Quality Cost Projection"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "step": 10,
+  "title": "The auditor asks for every DHR for SCH-7741",
+  "beats": [
+   {
+    "say": "In production this is a Cortex Search service: hybrid vector plus keyword retrieval with filters pushed down on site, part and date.",
+    "actions": [
+     {
+      "do": "clickLink",
+      "text": "Quality Documents"
+     },
+     {
+      "do": "waitText",
+      "text": "Total documents indexed"
+     },
+     {
+      "do": "hover",
+      "text": "Total documents indexed"
+     },
+     {
+      "do": "pause",
+      "ms": 1000
+     },
+     {
+      "do": "tab",
+      "text": "Document Search & Audit Pack"
+     },
+     {
+      "do": "click",
+      "text": "Use example",
+      "exact": true
+     }
+    ]
+   },
+   {
+    "say": "Documents arrive by Snowpipe from each site's stage, AI_PARSE_DOCUMENT extracts text, AI_EXTRACT pulls DHR fields, and AI_CLASSIFY types the document.",
+    "actions": [
+     {
+      "do": "hover",
+      "text": "3–5 business days"
+     },
+     {
+      "do": "pause",
+      "ms": 1500
+     },
+     {
+      "do": "click",
+      "role": "button",
+      "text": "Search Records"
+     },
+     {
+      "do": "waitText",
+      "text": "Result set completeness",
+      "timeout": 60000
+     }
+    ]
+   },
+   {
+    "say": "312 records across four sites in seconds, and four missing operator sign-offs found before the auditor finds them.",
+    "actions": [
+     {
+      "do": "hover",
+      "text": "completeness warnings"
+     },
+     {
+      "do": "pause",
+      "ms": 1200
+     },
+     {
+      "do": "scrollTo",
+      "text": "DHR-2026-04471"
+     },
+     {
+      "do": "click",
+      "text": "DHR-2026-04471"
+     },
+     {
+      "do": "waitText",
+      "text": "Document detail"
+     }
+    ]
+   },
+   {
+    "say": "Low OCR confidence goes to manual review, the same rule as the drawings.",
+    "actions": [
+     {
+      "do": "scrollTo",
+      "text": "Operator Sign-Off"
+     },
+     {
+      "do": "hover",
+      "text": "Operator Sign-Off"
+     },
+     {
+      "do": "pause",
+      "ms": 1500
+     },
+     {
+      "do": "click",
+      "css": "div.fixed.right-0 div.sticky button",
+      "text": "",
+      "first": true
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "step": 11,
+  "title": "Governed instead of SharePoint, and Copilot on top",
+  "beats": [
+   {
+    "say": "Sam, you said you're uncomfortable loading SOPs into SharePoint for compliance reasons.",
+    "actions": [
+     {
+      "do": "scrollTop"
+     },
+     {
+      "do": "select",
+      "current": "VP_QUALITY_RIVERSIDE",
+      "option": "ENGINEER_ASIA"
+     },
+     {
+      "do": "pause",
+      "ms": 3000
+     },
+     {
+      "do": "click",
+      "text": "Use example",
+      "exact": true
+     },
+     {
+      "do": "click",
+      "role": "button",
+      "text": "Search Records"
+     },
+     {
+      "do": "waitText",
+      "text": "Result set completeness",
+      "timeout": 60000
+     }
+    ]
+   },
+   {
+    "say": "Here, the row access policy cut 312 records to 9 for the Asia engineer, and masking hid customer IDs, at the engine, including inside search results.",
+    "actions": [
+     {
+      "do": "hover",
+      "text": "Records Returned"
+     },
+     {
+      "do": "pause",
+      "ms": 1500
+     },
+     {
+      "do": "hover",
+      "text": "Results limited to Asia site"
+     }
+    ]
+   },
+   {
+    "say": "Access History logs every view.",
+    "actions": [
+     {
+      "do": "select",
+      "current": "ENGINEER_ASIA",
+      "option": "VP_QUALITY_RIVERSIDE"
+     },
+     {
+      "do": "pause",
+      "ms": 3000
+     },
+     {
+      "do": "click",
+      "text": "Use example",
+      "exact": true
+     },
+     {
+      "do": "click",
+      "role": "button",
+      "text": "Search Records"
+     },
+     {
+      "do": "waitText",
+      "text": "Result set completeness",
+      "timeout": 60000
+     }
+    ]
+   },
+   {
+    "say": "And this makes Copilot safer and more powerful, not redundant: Copilot can call this same governed Cortex Search, so answers respect the same policies. Better together.",
+    "actions": [
+     {
+      "do": "click",
+      "role": "button",
+      "text": "Assemble Audit Pack"
+     },
+     {
+      "do": "waitText",
+      "text": "Run Completeness Check"
+     },
+     {
+      "do": "click",
+      "role": "button",
+      "text": "Run Completeness Check"
+     },
+     {
+      "do": "waitText",
+      "text": "records complete",
+      "timeout": 60000
+     },
+     {
+      "do": "hover",
+      "text": "records complete"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "step": 12,
+  "title": "CNC-07 before any alarm fires",
+  "beats": [
+   {
+    "say": "In production, telemetry streams in by Snowpipe Streaming, a Dynamic Table rolls it up, and FORECAST plus ANOMALY_DETECTION, scheduled by Tasks, produce this score and the seven-day forecast band.",
+    "actions": [
+     {
+      "do": "clickLink",
+      "text": "Asset Health"
+     },
+     {
+      "do": "waitText",
+      "text": "Total Assets Monitored"
+     },
+     {
+      "do": "hover",
+      "text": "CNC-07",
+      "exact": true
+     },
+     {
+      "do": "pause",
+      "ms": 600
+     },
+     {
+      "do": "click",
+      "text": "CNC-07",
+      "exact": true
+     },
+     {
+      "do": "waitText",
+      "text": "Risk Timeline"
+     },
+     {
+      "do": "hover",
+      "text": "Remaining Useful Life"
+     },
+     {
+      "do": "pause",
+      "ms": 1200
+     },
+     {
+      "do": "scrollTo",
+      "text": "30-day sensor trend"
+     }
+    ]
+   },
+   {
+    "say": "The signature matches three past spindle failures on your own estate.",
+    "actions": [
+     {
+      "do": "scrollTo",
+      "text": "Risk Timeline"
+     },
+     {
+      "do": "hover",
+      "text": "Risk Timeline"
+     }
+    ]
+   },
+   {
+    "say": "One click builds a work order with parts and a window that protects OEM-PRG-2026-114, routed for Quality Director approval with a DHR reference.",
+    "actions": [
+     {
+      "do": "click",
+      "role": "button",
+      "text": "Create Maintenance Intervention"
+     },
+     {
+      "do": "waitText",
+      "text": "Submit for Approval"
+     },
+     {
+      "do": "hover",
+      "text": "SKF 7210"
+     },
+     {
+      "do": "pause",
+      "ms": 800
+     },
+     {
+      "do": "click",
+      "role": "button",
+      "text": "Submit for Approval"
+     },
+     {
+      "do": "waitText",
+      "text": "Pending QD Approval",
+      "timeout": 60000
+     }
+    ]
+   },
+   {
+    "say": "Projected saving: £268K, £342K with Northpoint.",
+    "actions": [
+     {
+      "do": "key",
+      "key": "Escape"
+     },
+     {
+      "do": "key",
+      "key": "Escape"
+     },
+     {
+      "do": "tab",
+      "text": "ROI & Savings"
+     },
+     {
+      "do": "tab",
+      "text": "ROI & Savings"
+     },
+     {
+      "do": "hover",
+      "text": "Projected Annual Saving (current estate)"
+     },
+     {
+      "do": "pause",
+      "ms": 1000
+     },
+     {
+      "do": "hover",
+      "text": "Projected Annual Saving (incl. Northpoint)"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "step": 13,
+  "title": "A delivery slip seen 72 hours early, across sites",
+  "beats": [
+   {
+    "say": "SAP is, in your words, a finance package in my mind, not an ERP, so we treat it as a data source: Openflow or scheduled Snowpipe extracts, alongside Dynamics Business Central from Quebec and Mexico.",
+    "actions": [
+     {
+      "do": "clickLink",
+      "text": "Delivery Risk"
+     },
+     {
+      "do": "waitText",
+      "text": "Total open commitments"
+     },
+     {
+      "do": "hover",
+      "text": "Combined shipment value at risk"
+     }
+    ]
+   },
+   {
+    "say": "A Dynamic Table fuses schedule, machine and NCR signals into this score.",
+    "actions": [
+     {
+      "do": "click",
+      "text": "CV-PROG-2026-0014"
+     },
+     {
+      "do": "waitText",
+      "text": "Generate Risk Brief"
+     },
+     {
+      "do": "hover",
+      "text": "+29 in 72 hours"
+     }
+    ]
+   },
+   {
+    "say": "The brief is a live AI_COMPLETE call over those rows:",
+    "actions": [
+     {
+      "do": "click",
+      "role": "button",
+      "text": "Generate Risk Brief"
+     },
+     {
+      "do": "waitText",
+      "text": "Generated in",
+      "timeout": 90000
+     }
+    ]
+   },
+   {
+    "say": "projected three days late, re-sequence MC-09.",
+    "actions": [
+     {
+      "do": "scrollTo",
+      "text": "Assign Actions"
+     },
+     {
+      "do": "click",
+      "role": "button",
+      "text": "Assign Actions"
+     },
+     {
+      "do": "waitText",
+      "text": "Confirm Assignments"
+     },
+     {
+      "do": "click",
+      "role": "button",
+      "text": "Confirm Assignments"
+     },
+     {
+      "do": "waitText",
+      "text": "Assigned actions",
+      "timeout": 60000
+     },
+     {
+      "do": "hover",
+      "text": "Assigned actions"
+     }
+    ]
+   },
+   {
+    "say": "And Northpoint, post-acquisition, arrives via Secure Data Sharing: queried live, German data stays in its German account.",
+    "actions": [
+     {
+      "do": "click",
+      "role": "button",
+      "text": "Close"
+     },
+     {
+      "do": "scrollTo",
+      "text": "Group Facility Map"
+     },
+     {
+      "do": "hover",
+      "text": "Data contributed via cross-site share"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "step": 14,
+  "title": "Arthrex review in 28 minutes, and data you can trust",
+  "beats": [
+   {
+    "say": "Last cycle took 3 staff 11 hours.",
+    "actions": [
+     {
+      "do": "clickLink",
+      "text": "OEM Scorecard"
+     },
+     {
+      "do": "waitText",
+      "text": "Last manual scorecard assembled"
+     },
+     {
+      "do": "hover",
+      "text": "Last manual scorecard assembled"
+     },
+     {
+      "do": "click",
+      "role": "button",
+      "text": "Generate Scorecard"
+     },
+     {
+      "do": "waitText",
+      "text": "Generated in",
+      "timeout": 60000
+     }
+    ]
+   },
+   {
+    "say": "That amber Lakeside tile is a Data Metric Function: freshness and completeness checks on each site's ingestion table that pause the scorecard before stale data reaches an OEM.",
+    "actions": [
+     {
+      "do": "scrollTo",
+      "text": "Site data status"
+     },
+     {
+      "do": "click",
+      "css": "button",
+      "text": "Northpoint system"
+     },
+     {
+      "do": "waitText",
+      "text": "Re-check site data"
+     },
+     {
+      "do": "hover",
+      "text": "Last sync"
+     },
+     {
+      "do": "pause",
+      "ms": 1200
+     },
+     {
+      "do": "click",
+      "role": "button",
+      "text": "Re-check site data"
+     },
+     {
+      "do": "waitText",
+      "text": "records current",
+      "timeout": 60000
+     },
+     {
+      "do": "hover",
+      "text": "records current"
+     }
+    ]
+   },
+   {
+    "say": "AI_CLASSIFY rates CAPA closure quality, and AI_EXTRACT pulls root cause and validation references from free text.",
+    "actions": [
+     {
+      "do": "click",
+      "role": "button",
+      "text": "Close"
+     },
+     {
+      "do": "scrollTo",
+      "text": "CAPA Effectiveness classification"
+     },
+     {
+      "do": "hover",
+      "text": "CAPA Effectiveness classification"
+     }
+    ]
+   },
+   {
+    "say": "Two weak CAPAs are withheld until a human decides. That's the 21 CFR Part 820 discipline, built in.",
+    "actions": [
+     {
+      "do": "hover",
+      "text": "withheld pending internal review"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "step": 15,
+  "title": "Lineage, then show it to an OEM customer",
+  "beats": [
+   {
+    "say": "Every KPI traces to its source columns and ingestion events through Horizon lineage, with Access History as the §4.2.5 access record.",
+    "actions": [
+     {
+      "do": "scrollTop"
+     },
+     {
+      "do": "tab",
+      "text": "Audit Lineage"
+     },
+     {
+      "do": "waitText",
+      "text": "lineage chains"
+     },
+     {
+      "do": "hover",
+      "text": "lineage chains"
+     },
+     {
+      "do": "pause",
+      "ms": 1500
+     },
+     {
+      "do": "hover",
+      "text": "Greenlight Guru"
+     }
+    ]
+   },
+   {
+    "say": "Now External Presentation Mode.",
+    "actions": [
+     {
+      "do": "scrollTop"
+     },
+     {
+      "do": "select",
+      "current": "Internal Quality",
+      "option": "CEO — External Presentation Mode"
+     }
+    ]
+   },
+   {
+    "say": "Row access policies and masking mean an Arthrex visitor cannot see another OEM's programme, even by editing a URL, because enforcement is in the engine, not the app.",
+    "actions": [
+     {
+      "do": "pause",
+      "ms": 1200
+     },
+     {
+      "do": "hover",
+      "text": "On-Time Delivery"
+     }
+    ]
+   },
+   {
+    "say": "This is the beautiful system your CEO asked for: something you can put in front of an OEM customer tomorrow.",
+    "actions": [
+     {
+      "do": "scrollTo",
+      "text": "Data verified"
+     },
+     {
+      "do": "hover",
+      "text": "Data verified"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "step": 16,
+  "title": "Proof of value on your own STEP files",
+  "beats": [
+   {
+    "say": "One platform: Snowpipe and Openflow in, Dynamic Tables keeping it current, Cortex AI on governed data, Horizon policies and lineage for ISO 13485, and the app itself running inside Snowflake.",
+    "actions": [
+     {
+      "do": "clickLink",
+      "text": "NPI Quoting"
+     },
+     {
+      "do": "waitText",
+      "text": "RFQ queue"
+     },
+     {
+      "do": "tab",
+      "text": "NPI Performance Dashboard"
+     },
+     {
+      "do": "waitText",
+      "text": "Win Rate"
+     }
+    ]
+   },
+   {
+    "say": "The natural next step is to take a sample of your historical STEP files and cycle-time records and run them through the ingestion pipeline. We scope that as a four-to-six week proof of value, measured against your ±20% bar. If we scope it before end of December, the CEO has his story before end of 2026.",
+    "actions": [
+     {
+      "do": "hover",
+      "text": "Win Rate (90-day rolling)"
+     }
+    ]
+   }
+  ]
+ }
+]

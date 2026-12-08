@@ -1,0 +1,5 @@
+{
+  "name": "pitchlab-builder",
+  "description": "Build a functional React/Next.js demo app deployed as a Snowflake Application Service (SAR) from a PitchLab PRD. Produces customer-branded operational dashboards with zero Snowflake visibility in the UI — all technology narration lives in rich demo scripts. Uses Next.js 15 App Router, Tailwind CSS, shadcn/ui, Recharts, and snow app deploy.",
+  "triggers": ["pitchlab react demo", "build react demo", "build SAR demo", "pitchlab react", "react demo from PRD", "build this PRD react", "SAR demo builder", "pitchlab-react-demo", "pitchlab-builder", "pitchlab builder"]
+}

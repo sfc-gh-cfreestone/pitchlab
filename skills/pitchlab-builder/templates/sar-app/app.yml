@@ -1,0 +1,39 @@
+version: 2
+
+name: __COMPANY___DEMO
+database: __COMPANY___DEMO_DB
+schema: APP
+query_warehouse: __COMPANY___DEMO_WH
+
+# Suspend after 5 idle minutes (default 0 = never suspends and keeps burning compute).
+auto_suspend_secs: 300
+auto_resume: true
+
+label: "__APP_TITLE__"
+description: "__APP_DESCRIPTION__"
+icon: public/logo.svg
+
+ignore:
+  - node_modules
+  - .next
+  - .git
+  - .env*
+  - "*.log"
+
+install:
+  commands:
+    - [npm, ci, --include=dev]
+build:
+  commands:
+    - [npm, run, build]
+    - [cp, -r, .next/static, .next/standalone/.next/static]
+    - [cp, -r, public, .next/standalone/public]
+    - [rm, -rf, node_modules]
+run:
+  command: [node, .next/standalone/server.js]
+
+environment_variables:
+  - name: SNOWFLAKE_DATABASE
+    value: "__COMPANY___DEMO_DB"
+  - name: SNOWFLAKE_WAREHOUSE
+    value: "__COMPANY___DEMO_WH"
