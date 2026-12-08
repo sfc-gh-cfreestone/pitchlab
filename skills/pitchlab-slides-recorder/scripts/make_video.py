@@ -54,6 +54,8 @@ VOICES = {
     'it': 'it-IT-ElsaNeural',
     'pt': 'pt-PT-RaquelNeural',
     'nl': 'nl-NL-FennaNeural',
+    'he': 'he-IL-HilaNeural',
+    'ar': 'ar-SA-ZariyahNeural',
 }
 
 # Small stopword lists are enough to tell these languages apart on a paragraph.
@@ -68,7 +70,16 @@ STOPWORDS = {
 }
 
 
+# Hebrew and Arabic are told apart by their alphabet; stopwords only separate the Latin-script languages.
+SCRIPTS = {'he': re.compile(r'[\u0590-\u05ff\ufb1d-\ufb4f]'), 'ar': re.compile(r'[\u0600-\u06ff\u0750-\u077f\ufb50-\ufdff\ufe70-\ufeff]')}
+
+
 def detect_language(text):
+    letters = sum(c.isalpha() for c in text) or 1
+    for lang, script in SCRIPTS.items():
+        # a third of the letters: the notes are in that language even with English product names mixed in
+        if len(script.findall(text)) >= max(3, letters / 3):
+            return lang
     words = re.findall(r"[a-zà-ÿ']+", text.lower())
     scores = {lang: sum(w in set(sw.split()) for w in words) for lang, sw in STOPWORDS.items()}
     ranked = sorted(scores.items(), key=lambda kv: kv[1], reverse=True)
@@ -110,7 +121,7 @@ async def tts(text, path, voice, rate):
 
 
 def sentences(text):
-    return [p for p in re.split(r'(?<=[.!?])\s+', text) if p.strip()]
+    return [p for p in re.split(r'(?<=[.!?؟۔])\s+', text) if p.strip()]  # also Arabic ? and full stop
 
 
 def rules_path(pptx):

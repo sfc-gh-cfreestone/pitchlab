@@ -37,6 +37,7 @@ User provides a demo script (e.g. `demo_scripts/demo_script_business.html`) or a
 
 - **Script(s) to record**: list the `demo_script_*.html` files found.
 - **Voice**: default `en-US-AndrewMultilingualNeural` (US male, highest quality). Offer: `en-US-AvaMultilingualNeural` (US female), `en-GB-RyanNeural` / `en-GB-SoniaNeural` (UK), `en-IE-ConnorNeural` / `en-IE-EmilyNeural` (Irish). The Irish and UK voices are older and less natural; offer a 20-second sample before a full run.
+  **Match the voice to the script's language** (the demo language from pitchlab-builder; check `<html lang>` in the script). For a non-English script, default to that language's voice and offer the alternative: French `fr-FR-VivienneMultilingualNeural` / `fr-FR-DeniseNeural`, German `de-DE-KatjaNeural` / `de-DE-ConradNeural`, Spanish `es-ES-ElviraNeural` / `es-ES-AlvaroNeural`, Italian `it-IT-ElsaNeural` / `it-IT-GiuseppeMultilingualNeural`, Portuguese `pt-PT-RaquelNeural` / `pt-BR-FranciscaNeural`, Dutch `nl-NL-FennaNeural` / `nl-NL-MaartenNeural`, Hebrew `he-IL-HilaNeural` (female) / `he-IL-AvriNeural` (male), Arabic `ar-SA-ZariyahNeural` / `ar-SA-HamedNeural` (Saudi), `ar-AE-FatimaNeural` / `ar-AE-HamdanNeural` (UAE), `ar-EG-SalmaNeural` / `ar-EG-ShakirNeural` (Egypt). The narration language follows the voice (`he-IL-...` is Hebrew), so the number rewrites follow too. Never narrate a non-English script with an English voice.
 - **Version name**: e.g. `business` or `business_v2`. Never overwrite an earlier MP4 the user has seen; use a new variant name.
 
 **Stop**: wait for the answers.
@@ -98,7 +99,7 @@ Run `node record.mjs --login < /dev/null` with `run_in_background: true`. A Chro
 
 ### Step 4: Author the click map `steps.<variant>.json`
 
-1. Run `python3 extract_script.py ../demo_scripts/demo_script_<variant>.html draft.<variant>.json < /dev/null`. This produces one step per script step, SAY split into beats, with `screen` and `cues` hints. Scripts in any demo language parse: localized labels (`À L'ÉCRAN :`, `À DIRE :`) are stripped and localized cues (`[CLIC : …]`, `[ONGLET : …]`, `[SÉLECTION : …]`) are listed. `cues` is a hint only: an empty list does not mean the step has no clicks, so always read `screen`.
+1. Run `python3 extract_script.py ../demo_scripts/demo_script_<variant>.html draft.<variant>.json < /dev/null`. This produces one step per script step, SAY split into beats, with `screen` and `cues` hints. Scripts in any demo language parse, right-to-left included: localized labels (`À L'ÉCRAN :`, `À DIRE :`, `על המסך:`, `לומר:`) are stripped and localized cues (`[CLIC : …]`, `[ONGLET : …]`, `[לחיצה: …]`, `[انقر: …]`) are listed. In right-to-left apps the layout is mirrored, but clicks target labels, not positions, so the click map is authored the same way. `cues` is a hint only: an empty list does not mean the step has no clicks, so always read `screen`.
 2. For every `[CLICK]` / `[SELECT]` cue, **grep the app source** for the exact label and the element type: button, tab, link, combobox, row, card, or a nested `span[role=button]`. Read the surrounding JSX. You need to know what must be visible first (expanded rows, opened drawers, search results) and what text appears only after the result loads.
 3. Write `steps.<variant>.json` (format below). Pair each click with the sentence that names it, and put the click first in that beat. See `references/example_steps.json` for a complete 16-step example.
 
@@ -163,13 +164,16 @@ The voice cannot tell "read" (reed) from "read" (red), or "live production" (lyv
 
 Built-in rewrites (no action needed). They follow the narration language (the voice's, or `language` in the config):
 - **English:** `£4.8M` becomes "4.8 million pounds" (also €/$, K and B); ranges such as `200–300` become "200 to 300"; `±` becomes "plus or minus".
-- **French:** `1 234 800` is read as one number; `8,4 M€` becomes "8 virgule 4 millions d'euros" (`94,0 M€`: "94 millions d'euros"; also `Md€`, `k€`); `−28 %` becomes "moins 28 %"; `70-80 %` becomes "70 à 80 %"; `±` becomes "plus ou moins". Heteronym checks are English-only; acronyms (IA, CA, CPM) and names are still flagged for you to decide.
-- Other languages get the language-neutral rewrites only, so do a manual listen of every number.
+- **French:** `1 234 800` is read as one number; `8,4 M€` becomes "8 virgule 4 millions d'euros" (`94,0 M€`: "94 millions d'euros"; also `Md€`, `k€`); `−28 %` becomes "moins 28 %"; `70-80 %` becomes "70 à 80 %"; `±` becomes "plus ou moins".
+- **German, Spanish, Italian, Portuguese, Dutch, Hebrew, Arabic** (`LANG_PACKS` in the shared module): amounts with a currency symbol before or after the number and a scale (K/M/B and local forms such as `Mio.`, `Mrd.`, `mln`, `Mln`) are read in that language (`4,8 Mio. €` "4 Komma 8 Millionen Euro", `4,8 M€` "4 coma 8 millones de euros", `₪4.8M` "4.8 מיליון שקלים", `4.8M $` "4.8 مليون دولار"); `1.234.800` is read as one number in the decimal-comma languages; ranges use the local word (bis, a, tot, עד, إلى); the Unicode minus, `±`, `&` and `R²` are spoken in the language.
+- **Any other language** gets the language-neutral rewrites only (IDs, direction marks), never English words, so do a manual listen of every number. To add a language, add an entry to `LANG_PACKS` and a case to `test_pronunciation.py`.
+- Heteronym checks are English-only; acronyms and names are still flagged in every language. In **Hebrew and Arabic** narration every Latin-script word (Snowflake, Dynamic Tables) is flagged as a NAME: listen to how the voice says it, approve it in `pronounce_ok`, or respell it in Hebrew or Arabic letters with a `pronounce` rule.
 - All languages:
   - IDs such as `JOB-2026-0334` are read as "JOB 2026 0334", not "2026 to 0334";
   - `AI_COMPLETE` becomes "A.I. complete", and UPPER_SNAKE names are read as words;
   - `GD&T`, `PoV`, `§` and `R²` are expanded;
   - adjective "live" becomes "lyve" after a/the/is/go/run and before production/data/demo.
+  - invisible direction marks (LRM, RLM, isolates) copied from right-to-left text are removed before voicing.
 - Self-test after changing the shared module: `python3 $SKILL_DIR/../pitchlab-shared/test_pronunciation.py`, then (maintainers only) `~/.snowflake/cortex/pitchlab-dev/run_all_checks.py` to prove no existing script's spoken text changed.
 
 ### Step 6: Narration

@@ -6,7 +6,9 @@ edge-tts ignores SSML phonemes, so pronunciation is fixed by rewriting the text 
   write_report(...)             -> markdown report; returns the unresolved count
 Project rules are [[regex, replacement], ...] ("pronounce"); approvals are exact tokens ("pronounce_ok").
 Heteronyms are approved per sentence as "word@<ref>", never as a bare word.
-Built-in rewrites are per language: English (default) and French. lang_of(voice) maps an edge-tts voice to its language.
+Built-in rewrites are per language: English and French (hand-tuned), German, Spanish, Italian, Portuguese, Dutch,
+Hebrew and Arabic (LANG_PACKS); any other language gets the language-neutral rewrites only (IDs, direction marks),
+never English words. lang_of(voice) maps an edge-tts voice to its language.
 """
 import re
 
@@ -49,18 +51,107 @@ def _french(s):
     return s.replace("±", "plus ou moins ").replace("R²", "R deux").replace("&", "et")
 
 
+# Per-language number and amount rewrites for the languages without a hand-tuned function.
+# group: thousands separator written in that language ("." in 1.234.800); decimal: the decimal-mark word, used only
+# before a scale (4,8 Mio. € -> "4 Komma 8 Millionen Euro"), since the voices read plain decimals correctly;
+# of: the word between a scale and a currency ("millones de euros"); scales: K/M/B and their local abbreviations.
+LANG_PACKS = {
+    "de": dict(group=".", decimal="Komma", of="", to="bis", minus="minus", pm="plus minus", amp="und", r2="R Quadrat",
+               cur={"€": "Euro", "$": "Dollar", "£": "Pfund", "₪": "Schekel", "CHF": "Franken"},
+               scales={"Tsd.": "Tausend", "Mio.": "Millionen", "Mrd.": "Milliarden", "K": "Tausend", "k": "Tausend",
+                       "M": "Millionen", "Mio": "Millionen", "Mrd": "Milliarden", "Bn": "Milliarden", "B": "Milliarden"}),
+    "es": dict(group=".", decimal="coma", of="de", to="a", minus="menos", pm="más o menos", amp="y", r2="R cuadrado",
+               cur={"€": "euros", "$": "dólares", "£": "libras", "₪": "séqueles"},
+               scales={"K": "mil", "k": "mil", "M": "millones", "MM": "millones", "Bn": "mil millones", "B": "mil millones"}),
+    "it": dict(group=".", decimal="virgola", of="di", to="a", minus="meno", pm="più o meno", amp="e", r2="R quadro",
+               cur={"€": "euro", "$": "dollari", "£": "sterline", "₪": "shekel"},
+               scales={"K": "mila", "k": "mila", "Mln": "milioni", "mln": "milioni", "M": "milioni",
+                       "Mld": "miliardi", "mld": "miliardi", "Bn": "miliardi", "B": "miliardi"}),
+    "pt": dict(group=".", decimal="vírgula", of="de", to="a", minus="menos", pm="mais ou menos", amp="e", r2="R quadrado",
+               cur={"€": "euros", "$": "dólares", "£": "libras", "R$": "reais", "₪": "shekels"},
+               scales={"K": "mil", "k": "mil", "M": "milhões", "Bn": "mil milhões", "B": "mil milhões"}),
+    "nl": dict(group=".", decimal="komma", of="", to="tot", minus="min", pm="plus of min", amp="en", r2="R kwadraat",
+               cur={"€": "euro", "$": "dollar", "£": "pond", "₪": "sjekel"},
+               scales={"K": "duizend", "k": "duizend", "mln": "miljoen", "M": "miljoen", "mld": "miljard",
+                       "Bn": "miljard", "B": "miljard"}),
+    "he": dict(group=",", decimal="", of="", to="עד", minus="מינוס", pm="פלוס מינוס", amp="ו", r2="R בריבוע",
+               cur={"₪": "שקלים", "€": "אירו", "$": "דולר", "£": "פאונד"},
+               scales={"K": "אלף", "k": "אלף", "M": "מיליון", "Bn": "מיליארד", "B": "מיליארד"}),
+    "ar": dict(group=",", decimal="", of="", to="إلى", minus="سالب", pm="زائد أو ناقص", amp="و", r2="R تربيع",
+               cur={"€": "يورو", "$": "دولار", "£": "جنيه إسترليني", "﷼": "ريال", "₪": "شيكل"},
+               scales={"K": "ألف", "k": "ألف", "M": "مليون", "Bn": "مليار", "B": "مليار"}),
+}
+RTL_LANGS = {"he", "ar"}
+# Invisible direction marks copied from PowerPoint or HTML (LRM, RLM, embeddings, isolates, ALM). The voice gains
+# nothing from them and they can split a number from its unit, so every language drops them before voicing.
+BIDI_MARKS = re.compile("[\u200e\u200f\u202a-\u202e\u2066-\u2069\u061c]")
+ID_RE = r"\b[A-Za-z][\w]*(?:-\w+)*-\d[\w-]*"
+
+
+def _ids(s):
+    # IDs such as JOB-2026-0334 or OEM-PRG-2026-114 are read as "JOB 2026 0334", never "2026 to 0334"
+    return re.sub(ID_RE, lambda m: m.group(0).replace("-", " "), s)
+
+
+def _pack(s, k):
+    """Amounts, scales, ranges and signs in one LANG_PACKS language."""
+    if k["group"] == ".":  # 1.234.800 -> 1234800 (also space-grouped 1 234 800)
+        s = re.sub(r"\b\d{1,3}(?:\.\d{3})+(?![\d,.]*\d)", lambda m: m.group(0).replace(".", ""), s)
+        s = re.sub(r"(?<=\d)[ \u00a0\u202f](?=\d{3}(?!\d))", "", s)
+        s = re.sub(r"(?<=\d)[ \u00a0\u202f](?=\d{3}(?!\d))", "", s)
+    syms = sorted(k["cur"], key=len, reverse=True)
+    scales = sorted(k["scales"], key=len, reverse=True)
+    sym_re = "|".join(map(re.escape, syms))
+    sc_re = "|".join(re.escape(x) + (r"(?![A-Za-z])" if x[-1].isalpha() else "") for x in scales)
+    dec = r"[.,]" if k["group"] == "." else r"\."
+    amount = re.compile(rf"(?<!\w)(?:(?P<pre>{sym_re})\s?)?(?P<num>\d+(?:{dec}\d+)?)\s?(?P<sc>{sc_re})?\s?(?P<post>{sym_re})?")
+
+    def say(m):
+        cur = m.group("pre") or m.group("post")
+        sc = m.group("sc")
+        if not cur and not sc:
+            return m.group(0)
+        if m.group("pre") and m.group("post"):
+            return m.group(0)  # two symbols: not an amount we understand, leave it to the voice
+        num = re.sub(r"[.,]0+$", "", m.group("num"))  # 94,0 M -> 94
+        if sc and k["decimal"] and "," in num:
+            num = num.replace(",", f" {k['decimal']} ")
+        words = [num]
+        if sc:
+            words.append(k["scales"][sc])
+        if cur:
+            if sc and k["of"]:
+                words.append(k["of"])
+            words.append(k["cur"][cur])
+        tail = " " if m.group(0).endswith(" ") else ""
+        return " ".join(words) + tail
+
+    s = amount.sub(say, s)
+    # Unicode minus only (a hyphen may be a dash). A letter before it is fine: Hebrew prefixes attach (ב−28%).
+    s = re.sub(r"(?<!\d)−(?=\d)", k["minus"] + " ", s)
+    s = _ids(s)
+    s = re.sub(r"(\d)\s*[–-]\s*(\d)", rf"\1 {k['to']} \2", s)  # numeric ranges only: 70-80 %
+    s = s.replace("±", k["pm"] + " ").replace("R²", k["r2"])
+    return re.sub(r"\s&\s", f" {k['amp']} ", s)
+
+
 def speakable(s, rules=(), lang="en"):
     """Apply project rules (on the raw text), then the built-in rewrites for the narration language."""
+    s = BIDI_MARKS.sub("", s)
     for pat, rep in list(rules) + BUILTIN:
         s = re.sub(pat, rep, s)
-    if (lang or "en") == "fr":
+    lang = lang or "en"
+    if lang == "fr":
         return _french(s)
+    if lang in LANG_PACKS:
+        return _pack(s, LANG_PACKS[lang])
+    if lang != "en":
+        return _ids(s)  # unknown language: no English words in its narration
     for sym, word in CURRENCY.items():
         s = re.sub(re.escape(sym) + r"(\d+(?:\.\d+)?)M\b", rf"\1 million {word}", s)
         s = re.sub(re.escape(sym) + r"(\d+(?:\.\d+)?)K\b", rf"\1 thousand {word}", s)
         s = re.sub(re.escape(sym) + r"(\d+(?:\.\d+)?)B\b", rf"\1 billion {word}", s)
-    # IDs such as JOB-2026-0334 or OEM-PRG-2026-114 are read as "JOB 2026 0334", never "2026 to 0334"
-    s = re.sub(r"\b[A-Za-z][\w]*(?:-\w+)*-\d[\w-]*", lambda m: m.group(0).replace("-", " "), s)
+    s = _ids(s)
     s = re.sub(r"(\d)\s*[–-]\s*(\d)", r"\1 to \2", s)  # numeric ranges only: 200–300, 4.3-5.1
     return s.replace("±", "plus or minus ").replace("R²", "R squared").replace("&", "and")
 
@@ -126,6 +217,13 @@ def audit(units, rules=(), ok=(), heteronyms=True, lang="en"):
             w = m.group(0)
             if w not in ok and w.lower() not in HETERONYMS and w not in KNOWN_SPOKEN_ACRONYMS:
                 rows["NAME"].append((ref, w, "proper noun: listen once", ctx(m)))
+        if unit_lang in RTL_LANGS:
+            # The voice reads Latin-script words (Snowflake, Dynamic Tables) with its own phonetics: listen once, or
+            # respell in the narration's script with a project rule.
+            for m in re.finditer(r"(?<![A-Za-z])[A-Za-z][A-Za-z'’]+", spoken):
+                w = m.group(0)
+                if w not in ok and w not in KNOWN_SPOKEN_ACRONYMS and not re.fullmatch(r"[A-Z]{2,}[a-z]?", w):
+                    rows["NAME"].append((ref, w, f"Latin-script word in {unit_lang} narration: listen once", ctx(m)))
     # Names: one row per distinct name (first occurrence) to keep the report short
     seen = set()
     rows["NAME"] = [r for r in rows["NAME"] if not (r[1] in seen or seen.add(r[1]))]
