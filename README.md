@@ -14,7 +14,9 @@ Three Cortex Code skills that take a PitchLab demo spec from PRD to recorded vid
 
 **From the Plugins Catalog (Snowflake colleagues):** in Cortex Code Desktop open Agent Settings > Plugins > **+** > **Add from Plugins Catalog**, and paste the `snow://skill_catalog/...` link you were sent.
 
-**From a zip (partners):**
+**From GitHub (partners and anyone else):** in Cortex Code Desktop open Agent Settings > Plugins > **+** > **Add from GitHub**, and enter `sfc-gh-cfreestone/pitchlab`. With the Cortex Code CLI: `cortex plugin install sfc-gh-cfreestone/pitchlab`. Use **Sync** on the plugin (or `cortex plugin update pitchlab`) to get new versions.
+
+**From a zip:**
 1. Unzip so you have a folder called `pitchlab` (anywhere; `~/.snowflake/cortex/plugins/pitchlab` is a good place).
 2. In Cortex Code Desktop open Agent Settings > Plugins > **+** > **Add Local Plugin**, and pick the `pitchlab` folder.
 3. Check the three skills appear under Agent Settings > Skills.
