@@ -20,6 +20,13 @@ CASES = [
     ("it", "Fatturato 94,0 M€", "94 milioni di euro"),
     ("pt", "Receita de €4,8M", "4 vírgula 8 milhões de euros"),
     ("nl", "Omzet 4,8 mln € en 10-20 %", "4 komma 8 miljoen euro en 10 tot 20 %"),
+    ("pl", "Przychód 4,8 mln zł i 1 234 800 klientów, 70-80 %", "4 przecinek 8 milionów złotych i 1234800 klientów, 70 do 80 %"),
+    ("sv", "Intäkter 4,8 milj. kr och 10-20 %, 5 kronor", "4 komma 8 miljoner kronor och 10 till 20 %, 5 kronor"),
+    ("da", "Omsætning 4,8 mio. kr. og 1.234.800 kunder", "4 komma 8 millioner kroner og 1234800 kunder"),
+    ("no", "Inntekter 4,8 mill. kr, 10-20 %", "4 komma 8 millioner kroner, 10 til 20 %"),
+    ("fi", "Liikevaihto 4,8 milj. € ja 70–80 %", "4 pilkku 8 miljoonaa euroa ja 70–80 %"),
+    ("tr", "Gelir ₺4,8M ve 1.234.800 müşteri, 70-80 %, −28 %", "4 virgül 8 milyon lira ve 1234800 müşteri, 70 ile 80 %, eksi 28 %"),
+    ("de", "Ein 5 MB Export", "Ein 5 MB Export"),
     ("he", "\u200fהכנסות של ₪4.8M, 70-80%, −28%", "הכנסות של 4.8 מיליון שקלים, 70 עד 80%, מינוס 28%"),
     ("he", "ההוצאה ירדה ב−28%", "ירדה במינוס 28%"),
     ("ar", "إيرادات 4.8M $ و 70-80%", "إيرادات 4.8 مليون دولار و 70 إلى 80%"),
@@ -38,6 +45,6 @@ rows = p.audit([("s01", "We read the record.", True, "fr")])
 ok &= not rows["HETERONYM"]  # English heteronym list never runs on French text
 rows = p.audit([("s01", "נציג את Snowflake ואת Dynamic Tables.", True, "he")])
 ok &= {"Snowflake", "Dynamic", "Tables"} <= {r[1] for r in rows["NAME"]}  # English terms in Hebrew narration are flagged
-assert p.lang_of("he-IL-HilaNeural") == "he" and p.lang_of("ar-SA-HamedNeural") == "ar"
+assert p.lang_of("nb-NO-PernilleNeural") == "no" and p.lang_of("he-IL-HilaNeural") == "he" and p.lang_of("ar-SA-HamedNeural") == "ar"
 print("SELF-TEST", "PASS" if ok else "FAIL")
 sys.exit(0 if ok else 1)

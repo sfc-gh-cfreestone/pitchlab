@@ -49,8 +49,11 @@ $PY $SKILL/scripts/make_video.py --pptx "<deck.pptx>" --inspect
 This prints each slide's note length, detected language and chosen voice, and
 marks slides that differ from the main language. Default voices: en-GB Sonia,
 fr-FR Denise, es-ES Elvira, de-DE Katja, it-IT Elsa, pt-PT Raquel, nl-NL Fenna,
-he-IL Hila, ar-SA Zariyah. Hebrew and Arabic notes are recognised by their alphabet
-(English product names mixed in are fine); the European languages by common words.
+pl-PL Zofia, sv-SE Sofie, da-DK Christel, nb-NO Pernille, fi-FI Noora, tr-TR Emel,
+he-IL Hila, ar-SA Zariyah: every language in PitchLab's list. Hebrew and Arabic notes are
+recognised by their alphabet (English product names mixed in are fine); the others by
+common words (Swedish, Danish and Norwegian by the words that differ between them; check
+`--inspect` on short Nordic notes, which can fall back to the deck's main language).
 For Gulf or Egyptian Arabic, or a male voice, use e.g. `--voice-map ar=ar-AE-HamdanNeural`
 or `--voice-map he=he-IL-AvriNeural`.
 
@@ -82,8 +85,8 @@ reaches both skills.
      English slides only.
    - The built-in rewrites follow each slide's notes language: English (`£4.8M` "4.8 million pounds",
      `200–300` "200 to 300"), French (`1 234 800` as one number, `8,4 M€` "8 virgule 4 millions d'euros",
-     `−28 %` "moins 28 %", `70-80 %` "70 à 80 %"), and German, Spanish, Italian, Portuguese, Dutch, Hebrew and
-     Arabic (amounts, scales such as `Mio.`/`mln`, ranges, minus and ± in that language; see pitchlab-demo-recorder
+     `−28 %` "moins 28 %", `70-80 %` "70 à 80 %"), and every other PitchLab language: German, Spanish,
+     Italian, Portuguese, Dutch, Polish, Swedish, Danish, Norwegian, Finnish, Turkish, Hebrew and Arabic (amounts, scales such as `Mio.`/`mln`, ranges, minus and ± in that language; see pitchlab-demo-recorder
      Step 5). Any other language gets only the language-neutral rewrites (never English words), so listen to
      every number. Invisible direction marks from right-to-left notes are removed before voicing.
    - Hebrew and Arabic slides: every Latin-script word (Snowflake, Cortex) is flagged as a NAME. Listen once,

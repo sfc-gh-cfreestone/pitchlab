@@ -54,6 +54,12 @@ VOICES = {
     'it': 'it-IT-ElsaNeural',
     'pt': 'pt-PT-RaquelNeural',
     'nl': 'nl-NL-FennaNeural',
+    'pl': 'pl-PL-ZofiaNeural',
+    'sv': 'sv-SE-SofieNeural',
+    'da': 'da-DK-ChristelNeural',
+    'no': 'nb-NO-PernilleNeural',
+    'fi': 'fi-FI-NooraNeural',
+    'tr': 'tr-TR-EmelNeural',
     'he': 'he-IL-HilaNeural',
     'ar': 'ar-SA-ZariyahNeural',
 }
@@ -67,6 +73,14 @@ STOPWORDS = {
     'it': 'il la le e è un una per che noi con del della di non sono gli alla',
     'pt': 'o a os as e é um uma para que nós com do da em não são por ao',
     'nl': 'de het een en is van voor dat wij met op niet zijn in te ook om',
+    'pl': 'i w na z że się do nie to jest od po jak dla oraz są przez które może',
+    # Swedish, Danish and Norwegian share most common words (på, vi, kan, den, og), so each lists only words that
+    # tell it apart from the other two.
+    'sv': 'och att är som för inte till ett också eller från mycket hur',
+    'da': 'af hvad nogle mig dig efter nu meget bliver sådan være',
+    'no': 'av hva noen meg deg etter nå mye blir slik ikkje',
+    'fi': 'ja on että ei se mitä kuin myös tai ovat olla tämä joka sekä kanssa voi',
+    'tr': 've bir bu için ile da de çok daha olarak gibi ama en ne olan kadar',
 }
 
 
@@ -80,7 +94,7 @@ def detect_language(text):
         # a third of the letters: the notes are in that language even with English product names mixed in
         if len(script.findall(text)) >= max(3, letters / 3):
             return lang
-    words = re.findall(r"[a-zà-ÿ']+", text.lower())
+    words = re.findall(r"[^\W\d_]+(?:'[^\W\d_]+)?", text.lower())
     scores = {lang: sum(w in set(sw.split()) for w in words) for lang, sw in STOPWORDS.items()}
     ranked = sorted(scores.items(), key=lambda kv: kv[1], reverse=True)
     (lang, best), (_, second) = ranked[0], ranked[1]

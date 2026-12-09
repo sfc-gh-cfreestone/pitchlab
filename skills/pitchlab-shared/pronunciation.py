@@ -7,7 +7,7 @@ edge-tts ignores SSML phonemes, so pronunciation is fixed by rewriting the text 
 Project rules are [[regex, replacement], ...] ("pronounce"); approvals are exact tokens ("pronounce_ok").
 Heteronyms are approved per sentence as "word@<ref>", never as a bare word.
 Built-in rewrites are per language: English and French (hand-tuned), German, Spanish, Italian, Portuguese, Dutch,
-Hebrew and Arabic (LANG_PACKS); any other language gets the language-neutral rewrites only (IDs, direction marks),
+Polish, Swedish, Danish, Norwegian, Finnish, Turkish, Hebrew and Arabic (LANG_PACKS: every PitchLab language); any other language gets the language-neutral rewrites only (IDs, direction marks),
 never English words. lang_of(voice) maps an edge-tts voice to its language.
 """
 import re
@@ -35,7 +35,8 @@ FR_SCALE = {"Md€": "milliards d'euros", "M€": "millions d'euros", "k€": "m
 def lang_of(voice):
     """'fr-FR-VivienneMultilingualNeural' -> 'fr'. Unknown or empty -> 'en'."""
     m = re.match(r"([a-z]{2})-", voice or "")
-    return m.group(1) if m else "en"
+    lang = m.group(1) if m else "en"
+    return {"nb": "no", "nn": "no"}.get(lang, lang)  # Norwegian voices are nb-NO; PitchLab calls the language "no"
 
 
 def _french(s):
@@ -52,32 +53,57 @@ def _french(s):
 
 
 # Per-language number and amount rewrites for the languages without a hand-tuned function.
-# group: thousands separator written in that language ("." in 1.234.800); decimal: the decimal-mark word, used only
+# comma: the language writes decimals with a comma (4,8), so 1.234.800 / 1 234 800 is one number; decimal: the word, used only
 # before a scale (4,8 Mio. € -> "4 Komma 8 Millionen Euro"), since the voices read plain decimals correctly;
 # of: the word between a scale and a currency ("millones de euros"); scales: K/M/B and their local abbreviations.
 LANG_PACKS = {
-    "de": dict(group=".", decimal="Komma", of="", to="bis", minus="minus", pm="plus minus", amp="und", r2="R Quadrat",
+    "de": dict(comma=True, decimal="Komma", of="", to="bis", minus="minus", pm="plus minus", amp="und", r2="R Quadrat",
                cur={"€": "Euro", "$": "Dollar", "£": "Pfund", "₪": "Schekel", "CHF": "Franken"},
                scales={"Tsd.": "Tausend", "Mio.": "Millionen", "Mrd.": "Milliarden", "K": "Tausend", "k": "Tausend",
                        "M": "Millionen", "Mio": "Millionen", "Mrd": "Milliarden", "Bn": "Milliarden", "B": "Milliarden"}),
-    "es": dict(group=".", decimal="coma", of="de", to="a", minus="menos", pm="más o menos", amp="y", r2="R cuadrado",
+    "es": dict(comma=True, decimal="coma", of="de", to="a", minus="menos", pm="más o menos", amp="y", r2="R cuadrado",
                cur={"€": "euros", "$": "dólares", "£": "libras", "₪": "séqueles"},
                scales={"K": "mil", "k": "mil", "M": "millones", "MM": "millones", "Bn": "mil millones", "B": "mil millones"}),
-    "it": dict(group=".", decimal="virgola", of="di", to="a", minus="meno", pm="più o meno", amp="e", r2="R quadro",
+    "it": dict(comma=True, decimal="virgola", of="di", to="a", minus="meno", pm="più o meno", amp="e", r2="R quadro",
                cur={"€": "euro", "$": "dollari", "£": "sterline", "₪": "shekel"},
                scales={"K": "mila", "k": "mila", "Mln": "milioni", "mln": "milioni", "M": "milioni",
                        "Mld": "miliardi", "mld": "miliardi", "Bn": "miliardi", "B": "miliardi"}),
-    "pt": dict(group=".", decimal="vírgula", of="de", to="a", minus="menos", pm="mais ou menos", amp="e", r2="R quadrado",
+    "pt": dict(comma=True, decimal="vírgula", of="de", to="a", minus="menos", pm="mais ou menos", amp="e", r2="R quadrado",
                cur={"€": "euros", "$": "dólares", "£": "libras", "R$": "reais", "₪": "shekels"},
                scales={"K": "mil", "k": "mil", "M": "milhões", "Bn": "mil milhões", "B": "mil milhões"}),
-    "nl": dict(group=".", decimal="komma", of="", to="tot", minus="min", pm="plus of min", amp="en", r2="R kwadraat",
+    "nl": dict(comma=True, decimal="komma", of="", to="tot", minus="min", pm="plus of min", amp="en", r2="R kwadraat",
                cur={"€": "euro", "$": "dollar", "£": "pond", "₪": "sjekel"},
                scales={"K": "duizend", "k": "duizend", "mln": "miljoen", "M": "miljoen", "mld": "miljard",
                        "Bn": "miljard", "B": "miljard"}),
-    "he": dict(group=",", decimal="", of="", to="עד", minus="מינוס", pm="פלוס מינוס", amp="ו", r2="R בריבוע",
+    "pl": dict(comma=True, decimal="przecinek", of="", to="do", minus="minus", pm="plus minus", amp="i", r2="R kwadrat",
+               cur={"€": "euro", "$": "dolarów", "£": "funtów", "zł": "złotych", "PLN": "złotych"},
+               scales={"tys.": "tysięcy", "K": "tysięcy", "k": "tysięcy", "mln": "milionów", "M": "milionów",
+                       "mld": "miliardów", "Bn": "miliardów", "B": "miliardów"}),
+    "sv": dict(comma=True, decimal="komma", of="", to="till", minus="minus", pm="plus minus", amp="och", r2="R i kvadrat",
+               cur={"€": "euro", "$": "dollar", "£": "pund", "kr": "kronor", "SEK": "kronor"},
+               scales={"K": "tusen", "k": "tusen", "milj.": "miljoner", "mn": "miljoner", "M": "miljoner",
+                       "mdr": "miljarder", "md": "miljarder", "Bn": "miljarder", "B": "miljarder"}),
+    "da": dict(comma=True, decimal="komma", of="", to="til", minus="minus", pm="plus minus", amp="og", r2="R i anden",
+               cur={"€": "euro", "$": "dollar", "£": "pund", "kr.": "kroner", "kr": "kroner", "DKK": "kroner"},
+               scales={"K": "tusind", "k": "tusind", "mio.": "millioner", "mio": "millioner", "M": "millioner",
+                       "mia.": "milliarder", "mia": "milliarder", "Bn": "milliarder", "B": "milliarder"}),
+    "no": dict(comma=True, decimal="komma", of="", to="til", minus="minus", pm="pluss minus", amp="og", r2="R i andre",
+               cur={"€": "euro", "$": "dollar", "£": "pund", "kr": "kroner", "NOK": "kroner"},
+               scales={"K": "tusen", "k": "tusen", "mill.": "millioner", "mill": "millioner", "M": "millioner",
+                       "mrd.": "milliarder", "mrd": "milliarder", "Bn": "milliarder", "B": "milliarder"}),
+    # Finnish ranges stay as written: the right case for "70–80" depends on the sentence, which the voice handles.
+    "fi": dict(comma=True, decimal="pilkku", of="", to="", minus="miinus", pm="plus miinus", amp="ja", r2="R toiseen",
+               cur={"€": "euroa", "$": "dollaria", "£": "puntaa"},
+               scales={"t.": "tuhatta", "K": "tuhatta", "k": "tuhatta", "milj.": "miljoonaa", "M": "miljoonaa",
+                       "mrd.": "miljardia", "Bn": "miljardia", "B": "miljardia"}),
+    "tr": dict(comma=True, decimal="virgül", of="", to="ile", minus="eksi", pm="artı eksi", amp="ve", r2="R kare",
+               cur={"₺": "lira", "TL": "lira", "€": "avro", "$": "dolar", "£": "sterlin"},
+               scales={"bin": "bin", "K": "bin", "k": "bin", "mn": "milyon", "M": "milyon",
+                       "mlr": "milyar", "Bn": "milyar", "B": "milyar"}),
+    "he": dict(comma=False, decimal="", of="", to="עד", minus="מינוס", pm="פלוס מינוס", amp="ו", r2="R בריבוע",
                cur={"₪": "שקלים", "€": "אירו", "$": "דולר", "£": "פאונד"},
                scales={"K": "אלף", "k": "אלף", "M": "מיליון", "Bn": "מיליארד", "B": "מיליארד"}),
-    "ar": dict(group=",", decimal="", of="", to="إلى", minus="سالب", pm="زائد أو ناقص", amp="و", r2="R تربيع",
+    "ar": dict(comma=False, decimal="", of="", to="إلى", minus="سالب", pm="زائد أو ناقص", amp="و", r2="R تربيع",
                cur={"€": "يورو", "$": "دولار", "£": "جنيه إسترليني", "﷼": "ريال", "₪": "شيكل"},
                scales={"K": "ألف", "k": "ألف", "M": "مليون", "Bn": "مليار", "B": "مليار"}),
 }
@@ -95,15 +121,17 @@ def _ids(s):
 
 def _pack(s, k):
     """Amounts, scales, ranges and signs in one LANG_PACKS language."""
-    if k["group"] == ".":  # 1.234.800 -> 1234800 (also space-grouped 1 234 800)
+    if k["comma"]:  # 1.234.800 -> 1234800 (also space-grouped 1 234 800)
         s = re.sub(r"\b\d{1,3}(?:\.\d{3})+(?![\d,.]*\d)", lambda m: m.group(0).replace(".", ""), s)
         s = re.sub(r"(?<=\d)[ \u00a0\u202f](?=\d{3}(?!\d))", "", s)
         s = re.sub(r"(?<=\d)[ \u00a0\u202f](?=\d{3}(?!\d))", "", s)
     syms = sorted(k["cur"], key=len, reverse=True)
     scales = sorted(k["scales"], key=len, reverse=True)
-    sym_re = "|".join(map(re.escape, syms))
-    sc_re = "|".join(re.escape(x) + (r"(?![A-Za-z])" if x[-1].isalpha() else "") for x in scales)
-    dec = r"[.,]" if k["group"] == "." else r"\."
+    # An alphabetic symbol or scale must end the word: "kr" is not the start of "kronor", "M" not of "MB".
+    word_end = lambda x: re.escape(x) + (r"(?![^\W\d_])" if x[-1].isalpha() else "")
+    sym_re = "|".join(map(word_end, syms))
+    sc_re = "|".join(map(word_end, scales))
+    dec = r"[.,]" if k["comma"] else r"\."
     amount = re.compile(rf"(?<!\w)(?:(?P<pre>{sym_re})\s?)?(?P<num>\d+(?:{dec}\d+)?)\s?(?P<sc>{sc_re})?\s?(?P<post>{sym_re})?")
 
     def say(m):
@@ -130,7 +158,8 @@ def _pack(s, k):
     # Unicode minus only (a hyphen may be a dash). A letter before it is fine: Hebrew prefixes attach (ב−28%).
     s = re.sub(r"(?<!\d)−(?=\d)", k["minus"] + " ", s)
     s = _ids(s)
-    s = re.sub(r"(\d)\s*[–-]\s*(\d)", rf"\1 {k['to']} \2", s)  # numeric ranges only: 70-80 %
+    if k["to"]:
+        s = re.sub(r"(\d)\s*[–-]\s*(\d)", rf"\1 {k['to']} \2", s)  # numeric ranges only: 70-80 %
     s = s.replace("±", k["pm"] + " ").replace("R²", k["r2"])
     return re.sub(r"\s&\s", f" {k['amp']} ", s)
 

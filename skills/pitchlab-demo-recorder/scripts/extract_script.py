@@ -11,7 +11,7 @@ import html, json, re, sys
 src, dst = sys.argv[1], sys.argv[2]
 text = open(src, encoding="utf-8").read()
 
-UP = "A-ZÀ-ÖØ-ÞŒ"  # upper-case letters incl. accented Latin
+UP = "A-ZÀ-ÖØ-ÞŒĄĆČĎĘĚĞİŁŃŇŐŘŚŞŠŤŰŹŻŽ"  # upper-case letters incl. accented Latin (Polish, Turkish, Czech...)
 RTL = "\u0590-\u05ff\u0600-\u06ff"  # Hebrew and Arabic letters: no upper case, so they are matched by script
 # The builder writes each field label in bold ("<strong>SAY:</strong>", "<strong>לומר:</strong>"): a short bold
 # phrase ending in a colon at the start of a field is its label, in any language.
