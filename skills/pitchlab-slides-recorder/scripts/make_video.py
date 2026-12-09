@@ -120,11 +120,12 @@ def dur(path, stream=None):
 
 async def tts(text, path, voice, rate):
     # The service intermittently returns no audio or a truncated clip, so retry with backoff and
-    # reject clips shorter than ~0.25 s per word (a size check alone misses truncation).
+    # reject clips shorter than ~0.2 s per word (a size check alone misses truncation; 0.25 rejected
+    # complete short clips at +10%).
     for attempt in range(8):
         try:
             await edge_tts.Communicate(text, voice, rate=rate).save(path)
-            if os.path.getsize(path) > 1000 and dur(path) >= 0.25 * len(text.split()):
+            if os.path.getsize(path) > 1000 and dur(path) >= 0.2 * len(text.split()):
                 return
             print('  retry', attempt, 'clip too short', flush=True)
         except Exception as e:
