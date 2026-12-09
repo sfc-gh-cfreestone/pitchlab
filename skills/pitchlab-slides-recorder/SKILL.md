@@ -72,7 +72,7 @@ voice silently. Put the deck's main language in the question and pre-select the 
   offer a 20-second sample first). For a non-English deck, offer that language's default from the list above and
   its alternative (see pitchlab-demo-recorder Step 1 for the full list per language). The user can type any other
   edge-tts voice name.
-- **Speed**: default `+10%` (natural for narration); offer `+0%` (normal) and `+5%`.
+- **Speed** (always confirm it in the same question): default `+10%` faster (natural for narration); offer `+0%` (normal) and `+5%`, or any other speed the user types (e.g. `+15%`, `-5%`).
 Pass the answers as `--voice-map <lang>=<voice>` (or `--voice <voice>` for one voice on every slide) and `--rate`.
 Skip the question only if the user already named the voice and speed in this conversation.
 
