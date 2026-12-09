@@ -15,7 +15,7 @@ LibreOffice (headless), otherwise from a PDF the user exports.
 
 - **Required:** path to the `.pptx`.
 - **Optional:** output folder (default `~/Downloads/<deck-stem>_video/`), a voice
-  override, speech rate (`+0%`), and how to handle slides whose notes are in a
+  override, speech rate (default `+10%`), and how to handle slides whose notes are in a
   different language from the rest of the deck.
 
 ## Prerequisites (Step 0: check and install, every run)
@@ -47,7 +47,8 @@ $PY $SKILL/scripts/make_video.py --pptx "<deck.pptx>" --inspect
 ```
 
 This prints each slide's note length, detected language and chosen voice, and
-marks slides that differ from the main language. Default voices: en-GB Sonia,
+marks slides that differ from the main language. Default voices: en-US AndrewMultilingual
+(the house English voice: do not pass a different English voice unless the user asks for one),
 fr-FR Denise, es-ES Elvira, de-DE Katja, it-IT Elsa, pt-PT Raquel, nl-NL Fenna,
 pl-PL Zofia, sv-SE Sofie, da-DK Christel, nb-NO Pernille, fi-FI Noora, tr-TR Emel,
 he-IL Hila, ar-SA Zariyah: every language in PitchLab's list. Hebrew and Arabic notes are
@@ -63,6 +64,17 @@ a different narrator. Options: keep the matching voice (default), force the main
 voice with `--voice-map en=<main voice>`, or translate those notes in the PPTX
 first. Don't edit the deck without asking. Continue with the default if the user
 has already said to just build it.
+
+**Then ask which voice and speed to use (one `ask_user_question` call), every run, before any audio.** Never pick a
+voice silently. Put the deck's main language in the question and pre-select the default:
+- **Voice**: default `en-US-AndrewMultilingualNeural` for English (US male, the most natural voice). Offer
+  `en-US-AvaMultilingualNeural` (US female), `en-GB-RyanNeural` / `en-GB-SoniaNeural` (UK; older and less natural,
+  offer a 20-second sample first). For a non-English deck, offer that language's default from the list above and
+  its alternative (see pitchlab-demo-recorder Step 1 for the full list per language). The user can type any other
+  edge-tts voice name.
+- **Speed**: default `+10%` (natural for narration); offer `+0%` (normal) and `+5%`.
+Pass the answers as `--voice-map <lang>=<voice>` (or `--voice <voice>` for one voice on every slide) and `--rate`.
+Skip the question only if the user already named the voice and speed in this conversation.
 
 ### Step 2: Pronunciation pass (MANDATORY, before any audio)
 
@@ -122,7 +134,7 @@ dialog or times out, ask the user to dismiss it and then rerun.
 
 ```bash
 $PY $SKILL/scripts/make_video.py --pptx "<deck.pptx>" --png-dir "<out>/slides" \
-  --out "<out>/<Deck>_Narrated.mp4" [--voice-map en=fr-FR-DeniseNeural] [--rate +0%] [--stop-at "LIKELY QUESTIONS"]
+  --out "<out>/<Deck>_Narrated.mp4" [--voice-map en=fr-FR-DeniseNeural] [--rate +10%] [--stop-at "LIKELY QUESTIONS"]
 ```
 
 The script works as follows:
@@ -167,6 +179,7 @@ the video as done.
 
 ## Stopping Points
 
+- After Step 1: the voice and speed question (every run, unless the user already named both).
 - After Step 1, if slides are flagged or have no notes: tell the user. Ask only
   if they haven't already said to build it.
 - Step 2: one batched question for names and acronyms you can't resolve from context.

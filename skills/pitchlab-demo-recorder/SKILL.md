@@ -36,7 +36,8 @@ User provides a demo script (e.g. `demo_scripts/demo_script_business.html`) or a
 ### Step 1: Ask the run options (one `ask_user_question` call)
 
 - **Script(s) to record**: list the `demo_script_*.html` files found.
-- **Voice**: default `en-US-AndrewMultilingualNeural` (US male, highest quality). Offer: `en-US-AvaMultilingualNeural` (US female), `en-GB-RyanNeural` / `en-GB-SoniaNeural` (UK), `en-IE-ConnorNeural` / `en-IE-EmilyNeural` (Irish). The Irish and UK voices are older and less natural; offer a 20-second sample before a full run.
+- **Voice** (always ask, never pick one silently; skip only if the user already named it in this conversation): default `en-US-AndrewMultilingualNeural` (US male, highest quality). Offer: `en-US-AvaMultilingualNeural` (US female), `en-GB-RyanNeural` / `en-GB-SoniaNeural` (UK), `en-IE-ConnorNeural` / `en-IE-EmilyNeural` (Irish). The Irish and UK voices are older and less natural; offer a 20-second sample before a full run. The user can type any other edge-tts voice name.
+- **Speed**: default `+10%` (natural for demo narration); offer `+0%` (normal) and `+5%`. Write it to `"rate"` in recording.config.json.
   **Match the voice to the script's language** (the demo language from pitchlab-builder; check `<html lang>` in the script). For a non-English script, default to that language's voice and offer the alternative: French `fr-FR-VivienneMultilingualNeural` / `fr-FR-DeniseNeural`, German `de-DE-KatjaNeural` / `de-DE-ConradNeural`, Spanish `es-ES-ElviraNeural` / `es-ES-AlvaroNeural`, Italian `it-IT-ElsaNeural` / `it-IT-GiuseppeMultilingualNeural`, Portuguese `pt-PT-RaquelNeural` / `pt-BR-FranciscaNeural`, Dutch `nl-NL-FennaNeural` / `nl-NL-MaartenNeural`, Polish `pl-PL-ZofiaNeural` / `pl-PL-MarekNeural`, Swedish `sv-SE-SofieNeural` / `sv-SE-MattiasNeural`, Danish `da-DK-ChristelNeural` / `da-DK-JeppeNeural`, Norwegian `nb-NO-PernilleNeural` / `nb-NO-FinnNeural`, Finnish `fi-FI-NooraNeural` / `fi-FI-HarriNeural`, Turkish `tr-TR-EmelNeural` / `tr-TR-AhmetNeural`, Hebrew `he-IL-HilaNeural` (female) / `he-IL-AvriNeural` (male), Arabic `ar-SA-ZariyahNeural` / `ar-SA-HamedNeural` (Saudi), `ar-AE-FatimaNeural` / `ar-AE-HamdanNeural` (UAE), `ar-EG-SalmaNeural` / `ar-EG-ShakirNeural` (Egypt). The narration language follows the voice (`he-IL-...` is Hebrew, `nb-NO-...` is Norwegian), so the number rewrites follow too. Every language in PitchLab's list has a voice and number rules. Never narrate a non-English script with an English voice.
 - **Version name**: e.g. `business` or `business_v2`. Never overwrite an earlier MP4 the user has seen; use a new variant name.
 
@@ -85,7 +86,7 @@ Then write `recording.config.json`:
 }
 ```
 
-`reset_sql` turns on the verified reset: `record.mjs` runs `reset.py` before every take (up to 4 attempts, the output must contain `reset_expect`) and refuses to record if it fails (exit code 5, `RESET_FAILED`), then resets again after the take. Optional `snow_bin` sets the snow CLI path. `language` (e.g. `"fr"`) overrides the narration language, which otherwise comes from the voice (`fr-FR-...` is French).
+`reset_sql` turns on the verified reset: `record.mjs` runs `reset.py` before every take (up to 4 attempts, the output must contain `reset_expect`) and refuses to record if it fails (exit code 5, `RESET_FAILED`), then resets again after the take. For a partial test take of later steps that needs the data an earlier take created (e.g. testing steps 21-28 of a long run without re-running steps 1-20), add `--no-reset`; never use it for a take you will mux. Optional `snow_bin` sets the snow CLI path. `language` (e.g. `"fr"`) overrides the narration language, which otherwise comes from the voice (`fr-FR-...` is French).
 
 Add `recording/auth.json` to `.gitignore`. It holds a live session. **Add `recording` to the `ignore:` list in the app's `app.yml`**: otherwise `snow app deploy` uploads every video and clip into the app bundle.
 
@@ -123,11 +124,14 @@ A beat's clip starts when its first action starts. The beat ends at max(actions 
 | `tab` | `text` | Tabs (role tab) |
 | `click` / `hover` | `text` + one of: `role` (`exact`, `last`), `css` (`first`), or neither (getByText, `exact`) | Buttons, rows, cards, KPI labels to point at |
 | `select` | `current`, `option` | Radix/shadcn select: combobox whose visible text contains `current`, then the option |
-| `waitText` | `text`, `timeout` | Wait for a result to be visible |
+| `waitText` | `text` or `any` (list), `timeout` | Wait for a result to be visible (hidden copies, e.g. in a closed dialog, are ignored). `any` waits for whichever text appears first: use it when a progress dialog may close on its own, listing the dialog's done title and something that only exists once the result is there |
 | `expect` | `text`, `timeout` (default 8000) | Assert a figure the beat speaks is on screen; a miss is a failed action ("narration says X but it is not on screen") |
 | `scrollTo` / `scrollTop` / `scrollBy` | `text` / - / `y` | Smooth scrolling |
 | `pause` | `ms` | Dwell |
 | `key` | `key` | e.g. `Escape` to close dialogs |
+| `type` | `value` + one of `placeholder` (substring), `label`, or the `click` fields; optional `paste`, `delay` | Fill a text field: clicks it, clears it, then types `value` visibly (35 ms a key) or, with `"paste": true`, all at once (long notes or transcripts). Prefer `placeholder`: many forms do not link their labels to inputs |
+
+Any action can take `"optional": true` for a target that only sometimes appears (e.g. a warning dialog such as "Generate anyway"): if it is not visible within 4 s (or `timeout`), it is skipped and not counted as a failure.
 
 **Authoring rules (each one came from a failed take):**
 - **Spoken figures are checked on screen:** in every beat whose SAY quotes an on-screen result value (a KPI, a before/after, a counter), add `{"do": "expect", "text": "<the figure exactly as displayed>"}` after the actions that produce it. Values that move with refreshes or time can differ per take (a revenue-per-visitor KPI read 18,09 € in one take and 18,20 € in another); the check turns that into a failed action you fix before muxing, not a wrong number in the video. Quote the final, settled value (VERIFIED_FACTS.md lists values by state) and `waitText` for the text that only appears once it has settled.

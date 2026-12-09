@@ -44,8 +44,11 @@ fs.mkdirSync(OUT, { recursive: true })
 
 // Verified demo reset (reset.py): never record against a dirty demo. Enabled by "reset_sql" in the config.
 const RESET = path.join(path.dirname(new URL(import.meta.url).pathname), "reset.py")
+// --no-reset: a partial test take that builds on data an earlier take created (never use it for a final take).
+const NO_RESET = process.argv.includes("--no-reset")
 function resetDemo(when) {
   if (!CFG.reset_sql) return true
+  if (NO_RESET) { console.log(`[reset ${when}] SKIPPED (--no-reset)`); return true }
   const r = spawnSync("python3", [fs.existsSync(path.join(HERE, "reset.py")) ? path.join(HERE, "reset.py") : RESET],
     { cwd: HERE, stdio: ["ignore", "pipe", "pipe"], encoding: "utf8" })
   console.log(`[reset ${when}] ${(r.stdout || "").trim().split("\n").pop()}`)
@@ -117,12 +120,13 @@ async function clickAt(loc) {
   await page.mouse.click(x, y)
 }
 function locate(a) {
-  if (a.css) { const l = page.locator(a.css).filter({ hasText: a.text }); return a.first ? l.first() : l.last() }
+  // Text and css matches skip hidden copies (closed dialogs, inactive tabs); role queries already ignore hidden elements.
+  if (a.css) { const l = page.locator(a.css).filter({ hasText: a.text, visible: true }); return a.first ? l.first() : l.last() }
   if (a.role) {
     const l = page.getByRole(a.role, { name: a.text, exact: !!a.exact })
     return a.last ? l.last() : l.first()
   }
-  return page.getByText(a.text, { exact: !!a.exact }).first()
+  return page.getByText(a.text, { exact: !!a.exact }).filter({ visible: true }).first()
 }
 async function smoothScroll(js) {
   await page.evaluate(js)
@@ -131,12 +135,23 @@ async function smoothScroll(js) {
 
 async function run(a) {
   const to = a.timeout ?? 30000
+  // An optional target that is not on screen within a few seconds is skipped (see the step loop), not waited for.
+  if (a.optional && a.text) await locate(a).waitFor({ state: "visible", timeout: a.timeout ?? 4000 })
   switch (a.do) {
     case "navigate": await page.goto(APP + a.path, { waitUntil: "domcontentloaded" }); await ensureCursor(); break
-    case "waitText": await page.getByText(a.text).first().waitFor({ state: "visible", timeout: to }); break
+    // Wait for a VISIBLE match: the same text often also sits in a hidden copy (e.g. a closed dialog), and .first()
+    // alone would wait on that hidden one until the timeout. "any": [texts] waits for whichever appears first (e.g. a
+    // dialog's done title, or the result itself when the dialog closes on its own).
+    case "waitText": {
+      const texts = a.any ?? [a.text]
+      let l = page.getByText(texts[0]).filter({ visible: true })
+      for (const t of texts.slice(1)) l = l.or(page.getByText(t).filter({ visible: true }))
+      await l.first().waitFor({ state: "visible", timeout: to })
+      break
+    }
     // A figure the narration speaks must be on screen (values that depend on timing or refresh can differ per take).
     case "expect":
-      try { await page.getByText(a.text).first().waitFor({ state: "visible", timeout: a.timeout ?? 8000 }) }
+      try { await page.getByText(a.text).filter({ visible: true }).first().waitFor({ state: "visible", timeout: a.timeout ?? 8000 }) }
       catch { throw new Error(`narration says "${a.text}" but it is not on screen; check the frame and fix the say text or the timing`) }
       break
     case "pause": await sleep(a.ms); break
@@ -160,6 +175,19 @@ async function run(a) {
     case "scrollTop": await smoothScroll(() => window.scrollTo({ top: 0, behavior: "smooth" })); break
     case "scrollBy": await smoothScroll(`window.scrollBy({top:${a.y},behavior:'smooth'})`); break
     case "key": await page.keyboard.press(a.key); await sleep(400); break
+    // Fill a text field: find it by its label, placeholder (a substring is enough) or the usual locate() fields, click
+    // into it, clear it, then type `value` key by key so viewers see it, or paste it at once with "paste": true (long notes).
+    case "type": {
+      const field = a.label ? page.getByLabel(a.label, { exact: !!a.exact }).first()
+        : a.placeholder ? page.getByPlaceholder(a.placeholder, { exact: !!a.exact }).first()
+        : locate(a)
+      await clickAt(field)
+      await field.fill("")
+      if (a.paste) await field.fill(a.value)
+      else await field.pressSequentially(a.value, { delay: a.delay ?? 35 })
+      await sleep(300)
+      break
+    }
     default: throw new Error("unknown action " + a.do)
   }
 }
@@ -183,7 +211,11 @@ for (const s of steps) {
     const d = durations.find((x) => x.step === s.step && (x.beat ?? 1) === b + 1)
     const start = now()
     for (const a of beats[b].actions ?? []) {
-      try { await run(a) } catch (e) { failures++; console.log(`   ! ${a.do} "${a.text ?? a.path ?? ""}" failed: ${e.message.split("\n")[0]}`) }
+      try { await run(a) } catch (e) {
+        // "optional": the target only sometimes appears (e.g. a warning dialog): skip it without counting a failure.
+        if (a.optional) { console.log(`   - ${a.do} "${a.text ?? ""}" skipped (optional, not shown)`); continue }
+        failures++; console.log(`   ! ${a.do} "${a.text ?? a.path ?? ""}" failed: ${e.message.split("\n")[0]}`)
+      }
     }
     const gap = beats[b].gap ?? (s.beats ? (b === beats.length - 1 ? 0.9 : 0.35) : 0.8)
     if (failures >= 4 && !(await page.getByRole("link").first().isVisible().catch(() => false))) {

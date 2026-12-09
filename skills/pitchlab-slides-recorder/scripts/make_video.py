@@ -9,7 +9,7 @@ narration drifts away from the slides.
 Usage:
   make_video.py --pptx deck.pptx --png-dir slides --out deck.mp4
       [--inspect] [--audit] [--skip-audit] [--adopt-cache] [--voice es-ES-ElviraNeural]
-      [--voice-map en=fr-FR-DeniseNeural] [--rate +0%] [--lead 0.6] [--pause 1.0] [--silent 3] [--stop-at TEXT]
+      [--voice-map en=fr-FR-DeniseNeural] [--rate +10%] [--lead 0.6] [--pause 1.0] [--silent 3] [--stop-at TEXT]
 
 --inspect prints each slide's detected language and chosen voice, then exits.
 --audit writes <deck>.pronunciation_audit.md next to the deck and exits (code 2 if anything is unresolved).
@@ -47,7 +47,8 @@ def print(*a, **k):
 
 
 VOICES = {
-    'en': 'en-GB-SoniaNeural',
+    # Andrew Multilingual (US) is the house English voice: the most natural edge-tts voice, used by both recorders.
+    'en': 'en-US-AndrewMultilingualNeural',
     'fr': 'fr-FR-DeniseNeural',
     'es': 'es-ES-ElviraNeural',
     'de': 'de-DE-KatjaNeural',
@@ -196,7 +197,8 @@ async def main():
     ap.add_argument('--inspect', action='store_true')
     ap.add_argument('--voice', help='force one voice for every slide')
     ap.add_argument('--voice-map', action='append', default=[], help='lang=Voice, repeatable')
-    ap.add_argument('--rate', default='+0%')
+    # +10% sounds natural for narration (same default as pitchlab-demo-recorder); --rate +0% for normal speed.
+    ap.add_argument('--rate', default='+10%')
     ap.add_argument('--lead', type=float, default=0.6, help='silence before each narration')
     ap.add_argument('--pause', type=float, default=1.0, help='silence after each narration')
     ap.add_argument('--silent', type=float, default=3.0, help='seconds for slides with no notes')
